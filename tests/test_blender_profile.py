@@ -293,8 +293,10 @@ class DocumentToScene(KeepExamples, unittest.TestCase):
         self.assertEqual(mat["props"]["stj"], doc["surfaces"]["library"]["gravel_loose"])
         self.assertNotIn("gravel_loose", json.loads(desc["texts"]["track.stj.json"]).get("surfaces", {}).get("library", {}))
         mat["props"]["stj"]["rolling_resistance"] = 0.07                          # edited on the material
+        mat["props"]["stj"]["tyre_wear"] = 1.5
         back = profile.apply_scene(desc)
         self.assertEqual(back["surfaces"]["library"]["gravel_loose"]["rolling_resistance"], 0.07)
+        self.assertEqual(back["surfaces"]["library"]["gravel_loose"]["tyre_wear"], 1.5)
         self.assertEqual(back["surfaces"]["default"], doc["surfaces"]["default"])
         names = {o["name"] for o in desc["objects"]}
         for want in ("STJ::track_info::track_info", "STJ::layout::ss1_reverse", "STJ::variant::wet"):

@@ -1406,6 +1406,11 @@
           "minimum": 0,
           "description": "Added rolling resistance coefficient: F = f * Fz against the direction of travel, on top of the tyre's own. STJ-REF = 0."
         },
+        "tyre_wear": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Factor on the tyre's wear rate on this surface, relative to STJ-REF (spec §6.3). Absent is 1; 0 is no wear. It changes no force. Not the track's own wear (the wear signal, dynamic.wear)."
+        },
         "roughness": { "$ref": "#/definitions/roughness" },
         "wet_response": {
           "$ref": "#/definitions/curve",
@@ -1507,6 +1512,7 @@
       "properties": {
         "mf_scaling": { "$ref": "#/definitions/mf_scaling" },
         "rolling_resistance": { "type": "number", "minimum": 0 },
+        "tyre_wear": { "type": "number", "minimum": 0 },
         "wet_response": { "$ref": "#/definitions/curve" },
         "deformable": { "$ref": "#/definitions/deformable" },
         "mu": {

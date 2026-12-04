@@ -195,6 +195,8 @@ Other tools:
 - `python tools/ribbon_usd.py <track> -o road.usda` builds a collision ribbon from a centerline, surface bands and the road profile.
 - `python tools/ground_bake.py <track> -o ground.png` previews a layered ground with the reference blend.
 
+**Converting a game's grip data?** Read [`docs/grip_conversion.md`](docs/grip_conversion.md): what to divide by, and what to write when a source does not distinguish tyres or gives one wet factor.
+
 **Building a track?** Read [`docs/best_practices.md`](docs/best_practices.md): the polygon, texture, terrain and world-size limits that simulators publish, each with its source, and a portable baseline.
 
 ## Tools
@@ -238,7 +240,7 @@ The ring and the stage are fictional. All surface numbers in them are estimates,
 ```
 schema/     stj.schema.json (the document, Draft-07), stj-override.schema.json (variant patches)
 spec/       STJ_Spec.md, the specification
-docs/       best practices, interoperability, consistency audit, Blender mapping, converter plan, feature survey, open questions, logo
+docs/       best practices, grip conversion, interoperability, consistency audit, Blender mapping, converter plan, feature survey, open questions, logo
 proposals/  design proposals with their decisions
 examples/   USD tracks and variant layers, meshes, terrain, ground, audio, UI, the generator
 viewer/     the browser viewer

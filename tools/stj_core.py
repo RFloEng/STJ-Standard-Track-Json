@@ -1691,7 +1691,8 @@ def surface_reference(reference_surface, base_dir=".", tyre_class=None):
 
 def contact_grip(doc, contact, tyre_class=None, tyre_scaling=None, reference_scaling=None, film=0.0,
                  s=0.0, t=0.0, session="any", line_offsets=None, lap_length=None):
-    """Steps 2 to 5 of spec §6.4 for one contact: {"lambda": {factor: λ_eff}, "rolling_resistance": f}.
+    """Steps 2 to 5 of spec §6.4 for one contact:
+    {"lambda": {factor: λ_eff}, "rolling_resistance": f, "tyre_wear": factor on the tyre's wear rate}.
     It does not give the speed term (drag_coefficient) or the swept loose-layer depth.
 
     contact: a surface id or [(id, weight), ...]. film: the effective depth d (FilmQuery). tyre_scaling:
@@ -1706,7 +1707,7 @@ def contact_grip(doc, contact, tyre_class=None, tyre_scaling=None, reference_sca
         names |= set(sf.get("mf_scaling") or {})
     wet = film > 0
     values = {n: 0.0 for n in names if not n.startswith(("x_", "_"))}
-    wet_factor = rolling = 0.0
+    wet_factor = rolling = wear = 0.0
     for sid, sf, weight in merged:
         own = {n: (sf.get("mf_scaling") or {}).get(n, 1.0) for n in values}
         for state in surfaces.get("line_states", []):
@@ -1729,10 +1730,11 @@ def contact_grip(doc, contact, tyre_class=None, tyre_scaling=None, reference_sca
             values[n] += weight * own[n]
         wet_factor += weight * (eval_curve(sf["wet_response"], film) if wet and sf.get("wet_response") else 1.0)
         rolling += weight * sf.get("rolling_resistance", 0.0)
+        wear += weight * sf.get("tyre_wear", 1.0)
     out = {n: tyre_scaling.get(n, 1.0) * v / reference_scaling.get(n, 1.0) for n, v in values.items()}
     for axis in ("LMUX", "LMUY"):
         out[axis] *= wet_factor
-    return {"lambda": out, "rolling_resistance": rolling}
+    return {"lambda": out, "rolling_resistance": rolling, "tyre_wear": wear}
 
 
 # ── layered ground (spec §8.7) ───────────────────────────────────────────────

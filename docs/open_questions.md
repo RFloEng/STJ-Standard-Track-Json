@@ -9,8 +9,8 @@ STJ-REF is defined as dry, clean, unworn dense asphalt with every factor 1. Nobo
 
 **Q2. Tyre classes shared with SVJ.** *Resolved 2026-11-27.* The list lives in STJ: `schema/tyre-classes.schema.json` is the master; STJ's schema repeats it, SVJ keeps a copy, and a test in each repository compares them (spec §6.2).
 
-**Q3. Hydroplaning.**
-It needs tread depth, inflation pressure and speed, all tyre-side. SVJ has pressure but no tread depth. Proposal: SVJ `tires.sets.<id>.tread_depth` (m), plus an STJ-side note that `wet_response` assumes a new tread.
+**Q3. Hydroplaning.** *Partly resolved 2026-12-04.*
+It needs tread depth, inflation pressure and speed, all tyre-side. SVJ records the pressure and the tread depth when new (`construction.tread_depth_new`), and spec §6.7 says that `wet_response` is for a new tread. Still open: STJ states no law for hydroplaning, or for how a worn tread changes `wet_response`.
 
 **Q4. Calibrating game surfaces.**
 Converting a game's surface friction into λ relative to STJ-REF needs a reference. Proposal: one documented procedure. Drive a reference SVJ tyre on the game's main road surface, then on each other surface; the ratios give λ. This works only for games whose tyres can be replaced or measured.

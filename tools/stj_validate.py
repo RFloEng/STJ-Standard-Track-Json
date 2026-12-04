@@ -346,6 +346,8 @@ def check_surface_values(ctx, p, s, sid, cls):
         check_curve(rep, f"{p}.wet_response", s["wet_response"])
     if s.get("rolling_resistance", 0) > 0.5:
         rep.warn(f"{p}.rolling_resistance", "above 0.5: check the value is a coefficient, not a force")
+    if s.get("tyre_wear", 1) > 10:
+        rep.warn(f"{p}.tyre_wear", "above 10: it is a factor on the tyre's wear rate, 1 on dry asphalt")
     rough = s.get("roughness") or {}
     if "crg_ref" in rough and rough["crg_ref"] not in ctx.crg_ids:
         rep.error(f"{p}.roughness.crg_ref", f"unknown CRG '{rough['crg_ref']}'")

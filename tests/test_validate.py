@@ -777,6 +777,40 @@ class ContactReference(unittest.TestCase):
         self.assertEqual(core.merge_tyre_class(surface, "road")["rolling_resistance"], 0.01)
         self.assertNotIn("by_tyre_class", got)
 
+    def test_tyre_wear_merges_blends_and_defaults_to_one(self):
+        doc = {"surfaces": {"library": {
+            "kerb_example": {"class": "kerb", "tyre_wear": 2.0, "by_tyre_class": {"wet": {"tyre_wear": 2.5}}},
+            "road": {"class": "asphalt"}}}}
+        blend = [("kerb_example", 0.75), ("road", 0.25)]
+        self.assertEqual(core.contact_grip(doc, "road")["tyre_wear"], 1.0)
+        self.assertEqual(core.contact_grip(doc, "kerb_example", "slick")["tyre_wear"], 2.0)
+        self.assertEqual(core.contact_grip(doc, "kerb_example", "wet")["tyre_wear"], 2.5)
+        self.assertAlmostEqual(core.contact_grip(doc, blend, "slick")["tyre_wear"], 1.75)
+        doc["surfaces"]["library"]["road"]["tyre_wear"] = 0.0                    # 0 is a value, not "absent"
+        self.assertAlmostEqual(core.contact_grip(doc, blend, "slick")["tyre_wear"], 1.5)
+
+    def test_one_wet_factor_is_a_curve_with_one_point(self):
+        doc = {"surfaces": {"library": {"a": {"class": "asphalt", "wet_response": [[0, 0.8]],
+                                             "by_tyre_class": {"wet": {"wet_response": [[0, 0.95]]}}}}}}
+        self.expect(core.contact_grip(doc, "a", "slick", film=0.0), LMUY=1.0)
+        self.expect(core.contact_grip(doc, "a", "slick", film=1e-6), LMUY=0.8)
+        self.expect(core.contact_grip(doc, "a", "slick", film=0.01), LMUY=0.8)
+        self.expect(core.contact_grip(doc, "a", "wet", film=0.003), LMUY=0.95)
+
+    def test_the_validator_checks_tyre_wear(self):
+        def doc(surface):
+            return {"_metadata": {"specification": "STJ", "version": "0.4", "coordinate_system": "OpenDRIVE",
+                                  "units": "SI"},
+                    "reference": {"centerline": {"points": [[0, 0, 0], [100, 0, 0]]}},
+                    "surfaces": {"default": "a", "library": {"a": {"class": "asphalt", **surface}}}}
+
+        fine = run(doc({"tyre_wear": 0, "wet_response": [[0, 0.8]], "by_tyre_class": {"wet": {"tyre_wear": 10}}}))
+        self.assertEqual(messages(fine, "ERROR") + messages(fine, "WARN"), [])
+        for surface in ({"tyre_wear": 11}, {"by_tyre_class": {"wet": {"tyre_wear": 11}}}):
+            self.assertTrue(any("tyre_wear" in m for m in messages(run(doc(surface)), "WARN")), surface)
+        for surface in ({"tyre_wear": -1}, {"by_tyre_class": {"wet": {"tyre_wear": -1}}}):
+            self.assertTrue(any("tyre_wear" in m for m in messages(run(doc(surface)), "ERROR")), surface)
+
     def test_absolute_mu_replaces_the_two_grip_factors(self):
         surface = {"mf_scaling": {"LKX": 0.6}, "by_tyre_class": {"gravel": {"mu": {"peak": 0.8, "sliding": 0.7}}}}
         got = core.merge_tyre_class(surface, "gravel", {"gravel": {"peak": 1.6, "sliding": 1.4}})
