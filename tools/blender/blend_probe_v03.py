@@ -14,7 +14,6 @@ D. Names (spec §7.2): do STJ__<category>__<id> names and collections survive th
 Writes <out_dir>/report_v03.json.
 """
 import json
-import math
 import sys
 import traceback
 from pathlib import Path

@@ -5,7 +5,6 @@ renders the ground from above with the colour on an Emission shader, and compare
     blender -b --factory-startup --python tests/blender_ground_check.py -- <doc.usda|json> <out.png> [window_m] [size] [patch_json]
 """
 import json
-import math
 import sys
 from pathlib import Path
 

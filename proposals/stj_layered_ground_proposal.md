@@ -2,7 +2,7 @@
 
 Status: **accepted** 2026-11-02, with the four recommended answers in §8: four weight encodings, a normative reference blend, a top-level `ground` block, and the STJ core first. Implemented in v0.2 (draft), spec §8.7.
 
-Source: an analysis of how DiRT Rally 2.0 shades its ground, done for ACR Stage Tools 0.4.0 (not published), which builds on the format notes of the open [acr-extrastages](https://github.com/cherrymcgerry/acr-extrastages) project (`docs/dr2-formats.md` §5.1).
+Source: an analysis of how DiRT Rally 2.0 shades its ground, done for ACR Stage Tools 0.4.0 (not published), which builds on the format notes of the open [acr-extrastages](https://github.com/cherrymcgerry/acr-extrastages) project (its `docs/dr2-formats.md` §5.1).
 
 ---
 

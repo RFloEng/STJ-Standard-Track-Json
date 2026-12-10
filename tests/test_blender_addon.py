@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "tools" / "blender"))
 sys.path.insert(0, str(ROOT / "examples"))
-from test_blender_profile import find_blender  # noqa: E402
+from test_blender_profile import KeepExamples, find_blender  # noqa: E402
 
 
 @unittest.skipUnless(find_blender(), "Blender not found (set STJ_BLENDER)")
-class Addon(unittest.TestCase):
+class Addon(KeepExamples, unittest.TestCase):
     def test_the_zip_builds_loads_and_round_trips_a_track(self):
         import build_addon
         import make_examples

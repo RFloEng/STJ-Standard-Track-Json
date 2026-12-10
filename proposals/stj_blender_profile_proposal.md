@@ -54,7 +54,7 @@ Export and import are inverse, up to the documented losses:
 
 ### 3. The checker
 
-`tools/blender/lint_blend.py`, run inside Blender (`--background --python`), reports as `validate.py`
+The lint (as built: `lint_scene` in `tools/blender/stj_profile.py`, run inside Blender with `stj_blender.py -- lint`) reports as `validate.py`
 does (ERROR, WARN, NOTE): missing reference curve, unnamed or unknown surface material, a gate empty
 that does not project onto the reference line, object data that disagrees with the text block, a name
 that does not match the pattern, a profile version it does not know. It shares the report format and

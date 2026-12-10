@@ -4,7 +4,7 @@ Goal: a track is authored in **one `.blend` file** with as few files next to it 
 
 **Where this page stands.** The rules a translator follows are in [the STJ Blender profile](../spec/STJ_Blender_Profile.md), which is normative and has been run on Blender 5.2 LTS; this page is the background: the probes and the reasoning behind them, and conventions that are still advice. STJ geometry is OpenUSD only (spec §7.7). §1 and §2 are the record of the Blender 5.2 **glTF probe**, which is what showed that glTF drops per-face data, the sky, physics and speakers; the results are kept because they are measurements, and they explain why USD is the container. §4 is the USD probe, and §3 lists the exporter's conventions as they stand now.
 
-Everything below was **checked in Blender 5.2.0 LTS**, headless, by building a scene, saving, reopening and exporting glTF with the bundled exporter. To reproduce: `blender -b --factory-startup --python tools/blender/blend_probe.py -- <out_dir>` writes `report.json`. The v0.2 rows come from `blend_probe_v02.py -- <out_dir> <any.wav>`, which writes `report_v02.json` and a 16-bit PNG. `tools/stj_core.read_png` decodes that PNG correctly, filters included.
+Everything below was **checked in Blender 5.2.0 LTS**, headless, by building a scene, saving, reopening and exporting glTF with the bundled exporter. To reproduce: `blender -b --factory-startup --python tools/blender/blend_probe.py -- <out_dir>` writes `report.json`. The v0.2 rows come from `blend_probe_v02.py -- <out_dir> <any.wav>`, which writes `report_v02.json` and a 16-bit PNG. `read_png` in `tools/stj_core.py` decodes that PNG correctly, filters included.
 
 ## 1. Results of the glTF probe
 

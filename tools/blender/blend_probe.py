@@ -3,7 +3,6 @@
 blender -b --factory-startup --python blend_probe.py -- <out_dir>
 """
 import json
-import struct
 import sys
 import traceback
 from pathlib import Path

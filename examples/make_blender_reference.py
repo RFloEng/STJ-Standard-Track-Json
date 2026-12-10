@@ -10,7 +10,6 @@ translator is conformant when it round-trips this file.
 """
 import copy
 import json
-import math
 import sys
 from pathlib import Path
 

@@ -12,7 +12,6 @@ with something left out that changes the colour keeps its preview surface.
 Blender only: run inside Blender (`import bpy`).
 """
 
-import os
 from pathlib import Path
 
 import bpy

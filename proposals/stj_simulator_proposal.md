@@ -1,5 +1,7 @@
 # Proposals from the simulator team (Project Chrono)
 
+Status: **done**, all eleven items (the last on 2026-11-27); the outcome of each is below.
+
 Eleven items found by running a vehicle simulator on STJ tracks (T1 to T9 checked against commit `503f0f8`; T10 and T11 added by the team on 2026-11-12). What was done, item by item.
 
 | # | Item | Outcome |

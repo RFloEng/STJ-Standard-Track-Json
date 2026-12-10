@@ -1388,8 +1388,23 @@ def read_png(path):
 
 
 def write_png(path, width, height, values, channels=1, depth=8):
-    """Write a PNG from a flat row-major sample list (filter 0, no interlace)."""
-    Path(path).write_bytes(png_bytes(width, height, values, channels, depth))
+    """Write a PNG from a flat row-major sample list (filter 0, no interlace).
+
+    A file that already holds the same pixels is left alone: another encoder (or zlib version) writes other bytes for
+    the same image, and rewriting would only churn files under version control."""
+    path = Path(path)
+    data = png_bytes(width, height, values, channels, depth)
+    if path.is_file():
+        old = path.read_bytes()
+        if old == data:
+            return
+        try:
+            r = read_png(path)
+            if (r.width, r.height, r.channels, list(r.data)) == (width, height, channels, list(values)):
+                return
+        except Exception:
+            pass
+    path.write_bytes(data)
 
 
 def png_bytes(width, height, values, channels=1, depth=8):

@@ -16,7 +16,7 @@ Status: **accepted** 2026-11-02, with the four recommended answers in §4: Z-up 
 | `$ref` modules; `*.svj-override.json` = `base` + RFC 7396 `patch` | Same: `*.stj-override.json`, `specification: "STJ-OVERRIDE"`. Wet, night, reverse and alternate layouts are overrides. |
 | `assets.meshes[] {id, uri}`, relative URIs only | Same, plus `role`: `visual`, `collision`, `lod`. |
 | glTF node names `SVJ::<category>::<id>` | `STJ::<category>::<id>`; surfaces bind through glTF **materials** (§3.5). |
-| `_metadata.coordinate_system` may be an axis object describing the glTF asset | **Differs**: not needed. glTF 2.0 fixes its own frame (Y up, +Z front, metres), so STJ states one fixed glTF↔STJ mapping (§2.3). |
+| `_metadata.coordinate_system` may be an axis object describing the glTF asset | **Differs**: not needed. glTF 2.0 fixes its own frame (Y up, +Z front, metres), so STJ states one fixed glTF↔STJ mapping (§2.3 of this proposal; now spec §4.5). |
 | Versioning: minor = additive, patch = clarifications | Same, starting at `0.1`. |
 
 **Gap found in SVJ.** `tires.sets.<id>.reference` records load, pressure, speed and camber, but not the **surface** the coefficients were fitted on. `external_models[].conditions.surface` exists, but only as a free string on external files. The whole surface model depends on this field (§3.2).
@@ -40,7 +40,7 @@ Suggested name: `_metadata.coordinate_system: "OpenDRIVE"`. SVJ's schema already
 
 1. **Everything STJ references is Z-up.** That includes OpenDRIVE (inertial z up, `hdg` CCW, `t` positive left), OpenCRG (`v` left, `z` up), PROJ/GIS and Blender. glTF is Y-up, but up is still positive. With Z-up, OpenDRIVE and OpenCRG coordinates pass through unchanged. With Z-down, every one of them needs a flip, and every converter author has a chance to get it wrong.
 2. **Elevation reads as elevation.** On a hill-climb stage a decreasing z would mean the road goes up. That trap would sit in every file.
-3. **Aligning with SVJ costs one fixed rotation, defined once** (§2.4). SVJ is a body frame and STJ is a world frame, so they never had to share axes.
+3. **Aligning with SVJ costs one fixed rotation, defined once** (§2.4 of this proposal; now spec §4.6). SVJ is a body frame and STJ is a world frame, so they never had to share axes.
 
 ### 2.2 Where "ENU" is a lie, and what STJ says instead
 
@@ -79,7 +79,7 @@ Timing lines, sectors, splits, pit lane, pacenotes and surface bands are given i
 
 ### 3.1 The problem
 
-Every simulator computes grip as f(tyre, surface, state). SVJ already describes the tyre: MF coefficients plus the scaling factors λ (`pacejka.scaling`: `LMUX`, `LMUY`, `LKX`, …, all 1 when absent, §11.13.1). A surface "μ = 0.6" only means something relative to the surface the tyre data describes, and that surface is unknown today:
+Every simulator computes grip as f(tyre, surface, state). SVJ already describes the tyre: MF coefficients plus the scaling factors λ (`pacejka.scaling`: `LMUX`, `LMUY`, `LKX`, …, all 1 when absent, SVJ §11.13.1). A surface "μ = 0.6" only means something relative to the surface the tyre data describes, and that surface is unknown today:
 
 - Flat-belt rig data is fitted on an abrasive belt, not on asphalt.
 - A game's tyre is fitted to that game's own road (AC tyres assume AC's road with `FRICTION=0.98`-ish).
@@ -205,7 +205,7 @@ Precedence, highest first:
 
 Smaller choices I will make unless told otherwise:
 
-- Poses locate the SVJ origin (§2.4).
+- Poses locate the SVJ origin (§2.4 of this proposal; now spec §4.6).
 - Surfaces bind through glTF materials (§3.5).
 - Versions start at `0.1`.
 - Reverse and alternate layouts are override files.

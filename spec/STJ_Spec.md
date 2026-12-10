@@ -619,7 +619,7 @@ Rain is weather; how it collects is the track. Every engine that simulates a wet
 - `shelter` is the largest shelter factor at the point.
 - `D = 1 − (1 − factor) · exp(−½ ((t − t_line) / spread)²)` is the dry-line factor.
 
-`tools/stj_core.film_depth` is the reference implementation for one surface. `stj_core.FilmQuery` reads the reference line, the accumulation raster and the dry line once, and its `depth(contact, x, y, water_depth)` takes a point and a surface or a blended contact. `drain_rate`, `drains` and the `precipitation` signal are inputs for engines that **evolve** `water_depth` (§6.10). A static converter applies the formula with the variant's numbers.
+`film_depth` in `tools/stj_core.py` is the reference implementation for one surface. `stj_core.FilmQuery` reads the reference line, the accumulation raster and the dry line once, and its `depth(contact, x, y, water_depth)` takes a point and a surface or a blended contact. `drain_rate`, `drains` and the `precipitation` signal are inputs for engines that **evolve** `water_depth` (§6.10). A static converter applies the formula with the variant's numbers.
 
 ### 6.10 Evolution during an event (v0.3)
 
@@ -1340,7 +1340,7 @@ The consumers are:
 - puddles: `fill`
 - materials: `materials[] {material, mesh_ref?, input, by}` drives a named interface input of a UsdShade material (below)
 
-`tools/stj_core.eval_condition` and `eval_curve` are the reference implementations.
+`eval_condition` and `eval_curve` in `tools/stj_core.py` are the reference implementations.
 
 **Materials that follow signals.** `materials[] {material, mesh_ref, input, by}` sets an input of a USD material from a signal, the way lights follow signals: emissive windows and floodlight lenses at night, ground that darkens when wet, a road whose painted lines fade with `wear`.
 
@@ -1373,7 +1373,7 @@ The consumers are:
    - **Edges and cameras**: styles that fit the kind; `t` on the stated side; surfaces and meshes exist; `fov` min ≤ max and plausibly in radians; static cameras have `look_at`; `near` < `far`.
    - **AI**: corridor `s` increasing, `t_min` < `t_max`, no more than 2 m past the road edge; line `speed` and `width` arrays as long as `points`.
    - **Layouts**: timing, race data and edges of each layout are checked on that layout's own (or reversed) reference line; `include_meshes` and `exclude_meshes` exist.
-   - **Variants**: each listed file is an override of this file; the applied result is validated, and findings it adds are reported under `variants[i](id)`.
+   - **Variants**: each listed file is an override of this file; the applied result is validated, and findings it adds are reported under `variants[i]`.
    - **Units**: angles beyond 2π (degrees given?), speeds above 40 m/s in a pit lane, 60 m/s at a start or 120 m/s on a line (km/h given?), water deeper than 2 cm, macrotexture above 20 mm, temperatures outside −50…80 °C, projections in degrees.
    - **Signals** (v0.2): known names; enum signals use `eq`, `ne` or `in` with valid values; numeric values in range (degrees given for `sun_elevation`?); curves for numbers and maps for enums; `start_lights_lit` within the light count.
    - **Terrain**: files readable, `size` matching the image, square cells, `2^n + 1` sizes, layer surfaces and materials, hole mask on the same grid, terrain no higher than 2 cm above the reference line.

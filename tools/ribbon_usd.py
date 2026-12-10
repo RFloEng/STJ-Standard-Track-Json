@@ -20,7 +20,6 @@ Prints the `generated` block to put on the mesh entry, so a tool can tell when t
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 

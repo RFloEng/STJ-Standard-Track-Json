@@ -276,7 +276,7 @@ Three small pieces that make a winter variant a ten-line override file.
 - One step only: a target must not itself be substituted (validator ERROR).
 - Visual swaps use the v0.1 `material_variant` (glTF `KHR_materials_variants`).
 
-**5.3 Scenery reacts**: `when` and `density_by` on scatter layers and instance sets (§1.3). Leafless trees are a prototype swap: two instance sets with opposite `when` on `leaf_fraction`. Snow banks are a new edge style `snow_bank`.
+**5.3 Scenery reacts**: `when` and `density_by` on scatter layers and instance sets (§1.3 of this proposal). Leafless trees are a prototype swap: two instance sets with opposite `when` on `leaf_fraction`. Snow banks are a new edge style `snow_bank`.
 
 **Why not more.** Seasonal scatter is the case where arrays hurt: a variant would have to repeat the whole `scatter` array to change one density. Signal bindings avoid that, since the layer itself says how it responds.
 
@@ -392,7 +392,7 @@ Pit count and length are not repeated: they come from `pit_boxes` and the refere
 - (c) signals, animated objects and seasons, which come as a set
 - (d) rubber
 
-**D2. Terrain.** Recommendation: **first-class heightfield** with the strict grid rules of §2.2, two formats (`png16`, `raw_f32`) and dominant-layer physics. Alternative: meshes only, with terrain in `x_<engine>`. That is simpler, but it throws away the one structure five engines share, and makes BeamNG/UE/Unity imports re-derive a heightfield from triangles.
+**D2. Terrain.** Recommendation: **first-class heightfield** with the strict grid rules of §2.2 of this proposal, two formats (`png16`, `raw_f32`) and dominant-layer physics. Alternative: meshes only, with terrain in `x_<engine>`. That is simpler, but it throws away the one structure five engines share, and makes BeamNG/UE/Unity imports re-derive a heightfield from triangles.
 
 **D3. Signals and animation.** Recommendation: a **closed signal vocabulary plus declarative conditions and bindings** (§1), with glTF animations for keyframes. Alternatives:
 - glTF loops only, with no signals or conditions: simplest, but lights and seasons stay hard-wired

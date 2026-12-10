@@ -1,2 +1,3 @@
 jsonschema>=4.0
 usd-core>=25.0   # OpenUSD: tracks are USD stages (spec §3)
+pillow>=10.0   # reads DDS textures and writes some example images; the DDS tests skip without it

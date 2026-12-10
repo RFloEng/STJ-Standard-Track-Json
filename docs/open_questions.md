@@ -1,4 +1,4 @@
-# Open questions (v0.3)
+# Open questions (v0.4 draft)
 
 Numbered so the spec can point at them. Each has a current position. "Decide" marks the ones that need the project owner.
 
@@ -48,9 +48,6 @@ STJ rejects unknown keys at schema level (deviation from SVJ, spec §2). *Decide
 *Original question:*
 Blender's glTF exporter writes custom properties to `extras` (verified), so a whole STJ document could ride inside one `.glb` (`scenes[0].extras.stj`). That is attractive for "one file per track", but it hides the JSON from people and tools. Proposal: allow it as an optional packaging, never as the only form.
 
-**Q23. OpenUSD as the rich container.**
-Probed in Blender 5.2 (`docs/blender_mapping.md` §4): USD holds everything STJ needs, which glTF cannot. That covers per-face primvars, curves, physics, audio, variants and payloads. Blender's exporter covers about half of it; `pxr` writes the rest. *Decided* 2026-11-03 (`proposals/stj_usd_proposal.md`): USD meshes next to glTF, plus the STJ document inside the USD layer (a `.usdz` is a single-file track). Typed USD schemas later. The JSON stays normative. *Since then (v0.3):* USD became the only mesh format (spec §7.7).
-
 **Q13. Vertical datum and heights.**
 Ellipsoidal vs geoid heights only matter for survey data, but a converter from GNSS data must know which it has. v0.1 has `vertical_datum` as free text; it should become EPSG codes.
 
@@ -63,12 +60,12 @@ Ellipsoidal vs geoid heights only matter for survey data, but a converter from G
 
 **Q16. Which candidates enter v0.2?** *Resolved:* all of Tier 2 (`proposals/stj_tier2_proposal.md`). Tier 3 remains for later.
 
-**Q19. Variant consistency across layouts.**
-A night override patches the base file. If a variant must differ per layout (RBR pacenotes per skybox), it has to repeat the layout's whole `race` block, because arrays are replaced. Is that acceptable, or do variants need a layout key?
-
 **Q17. Terrain.** *Resolved:* a first-class heightfield (spec §7.4).
 
 **Q18. Animations.** *Resolved:* animations are authored in the USD stage and referenced by a `time_range` (they were glTF animations in the first drafts), driven by a closed signal vocabulary with declarative conditions (spec §8.5, §11.1).
+
+**Q19. Variant consistency across layouts.**
+A night override patches the base file. If a variant must differ per layout (RBR pacenotes per skybox), it has to repeat the layout's whole `race` block, because arrays are replaced. Is that acceptable, or do variants need a layout key?
 
 **Q20. Growing the signal list.**
 The list is closed so that converters can rely on it. New signals (headlights on, safety car deployed per sector, crowd density) arrive as `x_<engine>_…` first. When should one be promoted, and who decides?
@@ -78,3 +75,6 @@ The list is closed so that converters can rely on it. New signals (headlights on
 
 **Q22. Rubber and sweeping numbers.**
 The example `grip_gain` values are estimates. Published tyre-on-rubbered-asphalt data, or a fit to rF2 RRBIN presets, would replace them.
+
+**Q23. OpenUSD as the rich container.**
+Probed in Blender 5.2 (`docs/blender_mapping.md` §4): USD holds everything STJ needs, which glTF cannot. That covers per-face primvars, curves, physics, audio, variants and payloads. Blender's exporter covers about half of it; `pxr` writes the rest. *Decided* 2026-11-03 (`proposals/stj_usd_proposal.md`): USD meshes next to glTF, plus the STJ document inside the USD layer (a `.usdz` is a single-file track). Typed USD schemas later. The JSON stays normative. *Since then (v0.3):* USD became the only mesh format (spec §7.7).

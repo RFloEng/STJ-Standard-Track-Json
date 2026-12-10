@@ -188,7 +188,7 @@ python tools/stj_validate.py examples/*.usda examples/*.usdz --strict
 python -m unittest discover tests
 ```
 
-`requirements.txt` installs `jsonschema` and `usd-core` (OpenUSD). Without `usd-core` the validator still checks plain JSON documents, but it cannot read a track's USD layers. `tools/las_dtm.py` reads plain LAS with the standard library; compressed `.laz` and COPC need the optional `laspy` package (`pip install "laspy[lazrs]"`).
+`requirements.txt` installs `jsonschema`, `usd-core` (OpenUSD) and `pillow` (DDS pixels). Without `usd-core` the validator still checks plain JSON documents, but it cannot read a track's USD layers. `tools/las_dtm.py` reads plain LAS with the standard library; compressed `.laz` and COPC need the optional `laspy` package (`pip install "laspy[lazrs]"`).
 
 Other tools:
 - `python tools/stj_usd.py extract track.usdz -o track.stj.json` writes the document out as plain JSON.
