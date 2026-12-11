@@ -27,7 +27,7 @@ def load(name):
 class FeatureExamples(unittest.TestCase):
     def test_every_file_validates(self):
         files = sorted(DIR.glob("*.usda")) + sorted(DIR.glob("*.stj.json"))
-        self.assertGreaterEqual(len(files), 7)
+        self.assertGreaterEqual(len(files), 10)
         for f in files:
             rep = stj_validate.validate(f)
             errors = [f"{p}: {m}" for level, p, m in rep.items if level == "ERROR"]
@@ -52,6 +52,33 @@ class FeatureExamples(unittest.TestCase):
                         self.assertIsNone(got["height"])
                     else:
                         self.assertAlmostEqual(got["height"], case["height"], delta=1e-5)
+
+    def test_layout_geometry(self):
+        """A layout loads the meshes it names, and what depended on an absent mesh goes with it (spec §3.5)."""
+        for case in EXPECTED["layouts"]:
+            with self.subTest(layout=case["layout"]):
+                doc, base = load(case["file"])
+                doc = core.layout_document(doc, case["layout"]) if case["layout"] else core.default_document(doc)
+                self.assertEqual([m["id"] for m in doc["geometry"]["meshes"]], case["meshes"])
+                self.assertEqual([b["mesh_ref"] for b in doc["surfaces"]["bindings"]], case["bindings"])
+                query = stj_query.SurfaceQuery(doc, base)
+                for q in case["queries"]:
+                    got = query.at(q["x"], q["y"])
+                    self.assertEqual(got["level"], q["level"], q["why"])
+                    self.assertEqual(dict(got["contact"]), q["contact"], q["why"])
+
+    def test_baked_layers(self):
+        """The colour of a surface with a baked material layer (spec §7.2), and the declaration the file makes."""
+        for case in EXPECTED["baked_layers"]:
+            with self.subTest(op=case["op"], strength=case["strength"]):
+                got = core.baked_layer_colour(case["under"], case["layer"], case["alpha"], case["weight"],
+                                              case["strength"], case["op"])
+                for g, want in zip(got, case["colour"]):
+                    self.assertAlmostEqual(g, want, delta=1e-9, msg=case["why"])
+        doc, base = load("baked_layers.usda")
+        layer = doc["geometry"]["meshes"][0]["baked"]["material_layers"][0]
+        self.assertTrue((base / layer["layer"]["uri"]).is_file())
+        self.assertEqual((layer["input"], layer["op"], layer["basis"]), ("stj_baked_strength", "multiply", "inferred"))
 
     def test_grip(self):
         for case in EXPECTED["grip"]:

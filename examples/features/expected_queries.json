@@ -36,8 +36,41 @@
     {"file": "visual_layer.usda", "x": 20, "y": 0, "level": "material name", "contact": {"asphalt": 1.0}, "height": 0.0},
     {"file": "visual_layer.usda", "x": 20, "y": 4.4, "level": "binding", "contact": {"kerb": 1.0}, "height": 0.015},
     {"file": "visual_layer.usda", "x": 20, "y": 12, "level": "default", "contact": {"grass": 1.0}, "height": null,
-     "why": "the infield only draws: it is not marked stj:collision"}
+     "why": "the infield only draws: it is not marked stj:collision"},
+    {"file": "weight_encodings.usda", "x": 0, "y": 4, "level": "map", "contact": {"asphalt": 1.0},
+     "why": "vertex_top3, indices (asphalt, gravel, grass): at x=0 the corner weights are (wa, wb) = (1, 0), so wc = 0"},
+    {"file": "weight_encodings.usda", "x": 2.5, "y": 4, "level": "map", "contact": {"asphalt": 0.75, "gravel": 0.125, "grass": 0.125},
+     "why": "vertex_top3: 0.25 of the way from (1, 0) to (0, 0.5) is (0.75, 0.125), wc = 1 - 0.75 - 0.125 = 0.125"},
+    {"file": "weight_encodings.usda", "x": 5, "y": 4, "level": "map", "contact": {"asphalt": 0.5, "gravel": 0.25, "grass": 0.25},
+     "why": "vertex_top3: halfway is (0.5, 0.25), wc = 0.25"},
+    {"file": "weight_encodings.usda", "x": 11, "y": 4, "level": "map", "contact": {"asphalt": 0.9, "gravel": 0.1},
+     "why": "image on a texcoord, 4 texels wide: u = 0.1, so the sample sits at 0.1 * 4 - 0.5 = -0.1 texels; it blends texel 3 (gravel, the image repeats) with weight 0.1 and texel 0 (asphalt) with 0.9"},
+    {"file": "weight_encodings.usda", "x": 15, "y": 4, "level": "map", "contact": {"asphalt": 0.5, "gravel": 0.5},
+     "why": "image on a texcoord: u = 0.5 lies between the centres of texel 1 (asphalt) and texel 2 (gravel)"},
+    {"file": "weight_encodings.usda", "x": 17.5, "y": 4, "level": "map", "contact": {"gravel": 1.0},
+     "why": "image on a texcoord: u = 0.75 lies between the centres of texels 2 and 3, both gravel"},
+    {"file": "weight_encodings.usda", "x": 19.5, "y": 4, "level": "map", "contact": {"asphalt": 0.3, "gravel": 0.7},
+     "why": "image on a texcoord: u = 0.95 is 3.3 texels in, so texel 3 (gravel) counts 0.7 and the repeated texel 0 (asphalt) 0.3"}
   ],
+  "layouts": [
+    {"file": "layout_geometry.usda", "layout": null, "meshes": ["ground", "objects"], "bindings": ["objects"],
+     "queries": [
+       {"x": 10, "y": 4, "level": "default", "contact": {"grass": 1.0}, "why": "the ground has no binding: the default surface"},
+       {"x": 25, "y": 4, "level": "binding", "contact": {"concrete": 1.0}, "why": "the forward objects are in the default layout, and their material Fwd is bound to concrete"},
+       {"x": 35, "y": 4, "level": "default", "contact": {"grass": 1.0}, "why": "objects_reverse is layout_only: not loaded, so nothing lies at x = 35 and its binding is gone"}]},
+    {"file": "layout_geometry.usda", "layout": "reverse", "meshes": ["ground", "objects_reverse"], "bindings": ["objects_reverse"],
+     "queries": [
+       {"x": 25, "y": 4, "level": "default", "contact": {"grass": 1.0}, "why": "the reverse layout names ground and objects_reverse only: the forward objects are not loaded"},
+       {"x": 35, "y": 4, "level": "binding", "contact": {"packed_snow": 1.0}, "why": "objects_reverse is named in include_meshes, and its material Rev is bound to packed_snow"}]}],
+  "baked_layers": [
+    {"file": "baked_layers.usda", "op": "multiply", "under": [0.8, 0.6, 0.4], "layer": [0.5, 0.5, 0.5], "alpha": 1.0, "weight": 0.5, "strength": 1.0,
+     "colour": [0.6, 0.45, 0.3], "why": "multiply: U * (1 - s*w*a*(1 - C)) = U * (1 - 0.5*0.5) = U * 0.75"},
+    {"file": "baked_layers.usda", "op": "multiply", "under": [0.8, 0.6, 0.4], "layer": [0.5, 0.5, 0.5], "alpha": 1.0, "weight": 0.5, "strength": 0.0,
+     "colour": [0.8, 0.6, 0.4], "why": "strength 0 is the surface without the baked layer: the colour under it, unchanged"},
+    {"file": "baked_layers.usda", "op": "multiply", "under": [0.8, 0.6, 0.4], "layer": [1.0, 1.0, 1.0], "alpha": 1.0, "weight": 1.0, "strength": 1.0,
+     "colour": [0.8, 0.6, 0.4], "why": "a white texel changes nothing under multiply"},
+    {"file": "baked_layers.usda", "op": "darken", "under": [0.8, 0.6, 0.4], "layer": [0.2, 0.4, 0.6], "alpha": 0.5, "weight": 1.0, "strength": 1.0,
+     "colour": [0.72, 0.48, 0.28], "why": "darken: U * (1 - s*w*a*C) with s*w*a = 0.5: (0.8*0.9, 0.6*0.8, 0.4*0.7)"}],
   "grip": [
     {"file": "surface_maps.usda", "x": 4, "y": 4, "water_depth": 0.0, "film_depth": 0.0,
      "lambda": {"LMUX": 0.83, "LMUY": 0.845}, "why": "0.6*1 + 0.3*0.6 + 0.1*0.5; 0.6*1 + 0.3*0.65 + 0.1*0.5"},

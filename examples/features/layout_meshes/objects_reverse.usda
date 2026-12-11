@@ -1,0 +1,38 @@
+#usda 1.0
+(
+    defaultPrim = "track"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "track"
+{
+    def "materials"
+    {
+        def Material "Rev"
+        {
+            token outputs:surface.connect = </track/materials/Rev/preview.outputs:surface>
+
+            def Shader "preview"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.5, 0.5)
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "objects_reverse" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(30, 0, 0), (40, 8, 0)]
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        rel material:binding = </track/materials/Rev>
+        point3f[] points = [(30, 0, 0), (40, 0, 0), (40, 8, 0), (30, 8, 0)]
+        uniform token subdivisionScheme = "none"
+    }
+}
+

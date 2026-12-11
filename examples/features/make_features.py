@@ -313,10 +313,121 @@ def visual_layer():
     save(stage, path, doc)
 
 
+# ── weight encodings: vertex_top3 and an image on a texcoord ────────────────
+
+def weight_encodings():
+    from pxr import Sdf, UsdGeom, Vt
+    maps = HERE / "maps"
+    maps.mkdir(exist_ok=True)
+    # 4 x 2 texels, both rows the same: asphalt, asphalt, gravel, gravel in the red and green channels
+    texels = [(255, 0, 0), (255, 0, 0), (0, 255, 0), (0, 255, 0)]
+    core.write_png(maps / "texcoord_weights.png", 4, 2, [c for _row in range(2) for px in texels for c in px], channels=3)
+
+    path = HERE / "weight_encodings.usda"
+    stage = new_stage(path)
+    top3 = quad(stage, "top3", flat(0, 10), material(stage, "Top3"))
+    api = UsdGeom.PrimvarsAPI(top3)
+    # the face's three palette indices, and (wa, wb) per corner; wc = 1 - wa - wb. Corners 0 and 3 lie at x = 0, 1 and 2 at x = 10.
+    api.CreatePrimvar("stj_surf_layers", Sdf.ValueTypeNames.Int3Array, "uniform").Set(Vt.Vec3iArray([(0, 1, 2)]))
+    api.CreatePrimvar("stj_surf_weights", Sdf.ValueTypeNames.Float2Array, "vertex").Set(
+        Vt.Vec2fArray([(1.0, 0.0), (0.0, 0.5), (0.0, 0.5), (1.0, 0.0)]))
+    quad(stage, "image", flat(10, 20), material(stage, "TexImage"),
+         uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    doc = {
+        "_metadata": meta("Two 10 m patches: a surface map in the vertex_top3 encoding (three palette indices per face, two "
+                          "weights per corner) and one with an image read on a texcoord (texel centres at (i + 0.5) / width, "
+                          "repeating)."),
+        "track_info": {"name": "STJ weight encodings", "type": "point_to_point", "fictional": True},
+        "reference": centerline(20, 4),
+        "geometry": {"meshes": [{"id": "patches", "uri": path.name, "roles": ["collision"]}]},
+        "surfaces": {
+            "default": "grass", "library": library(),
+            "maps": [{"mesh_ref": "patches", "material": "Top3", "palette": PALETTE,
+                      "weights": {"encoding": "vertex_top3", "indices": "stj_surf_layers", "weights": "stj_surf_weights"}},
+                     {"mesh_ref": "patches", "material": "TexImage", "palette": PALETTE,
+                      "weights": {"encoding": "image", "maps": [{"uri": "maps/texcoord_weights.png", "channels": "rgb"}],
+                                  "texcoord": "st"}}]},
+    }
+    save(stage, path, doc)
+
+
+# ── geometry of one layout only (spec §3.5) ──────────────────────────────────
+
+def layout_geometry():
+    meshes = HERE / "layout_meshes"
+    meshes.mkdir(exist_ok=True)
+    for name, x0, x1, mat in (("objects", 20, 30, "Fwd"), ("objects_reverse", 30, 40, "Rev")):
+        side = new_stage(meshes / f"{name}.usda")
+        quad(side, name, flat(x0, x1), material(side, mat))
+        side.GetRootLayer().Save()
+    path = HERE / "layout_geometry.usda"
+    stage = new_stage(path)
+    quad(stage, "ground", flat(0, 20), material(stage, "Ground"))
+    doc = {
+        "_metadata": meta("One stage run both ways: the ground once, and each direction's roadside geometry in a mesh of its own "
+                          "(layout_only). The default layout loads the ground and the forward objects, the reverse layout "
+                          "the ground and the reverse objects. The surface bindings follow the meshes."),
+        "track_info": {"name": "STJ layout geometry", "type": "point_to_point", "fictional": True},
+        "reference": centerline(40, 4),
+        "geometry": {"meshes": [
+            {"id": "ground", "uri": path.name, "roles": ["collision"]},
+            {"id": "objects", "uri": "layout_meshes/objects.usda", "roles": ["collision"]},
+            {"id": "objects_reverse", "uri": "layout_meshes/objects_reverse.usda", "roles": ["collision"],
+             "layout_only": True}]},
+        "surfaces": {
+            "default": "grass", "library": library(),
+            "bindings": [{"mesh_ref": "objects", "material": "Fwd", "surface": "concrete"},
+                         {"mesh_ref": "objects_reverse", "material": "Rev", "surface": "packed_snow"}]},
+        "layouts": [{"id": "reverse", "include_meshes": ["ground", "objects_reverse"]}],
+    }
+    save(stage, path, doc)
+
+
+# ── baked lighting kept as a material layer (spec §7.2) ──────────────────────
+
+def baked_layers():
+    from pxr import Sdf, UsdGeom, UsdShade, Vt
+    textures = HERE / "textures"
+    textures.mkdir(exist_ok=True)
+    # the shadow page: a dark patch in the middle of a white texture (white changes nothing under `multiply`)
+    page = [(255, 255, 255) if (i in (0, 3) or j in (0, 3)) else (128, 128, 128) for j in range(4) for i in range(4)]
+    core.write_png(textures / "shadow_page.png", 4, 4, [c for px in page for c in px], channels=3)
+
+    path = HERE / "baked_layers.usda"
+    stage = new_stage(path)
+    mat = material(stage, "Road_Shadow", (0.8, 0.6, 0.4), roughness=0.7)
+    mat.CreateInput("stj_baked_strength", Sdf.ValueTypeNames.Float).Set(1.0)
+    road = flat(0, 20, -4, 4)
+    mesh = quad(stage, "road", road, mat, collision=True,
+                uv=[(x / 4.0, y / 4.0) for x, y, _z in road])
+    api = UsdGeom.PrimvarsAPI(mesh)
+    api.CreatePrimvar("stj_st_b", Sdf.ValueTypeNames.TexCoord2fArray, "vertex").Set(
+        Vt.Vec2fArray([(0, 0), (1, 0), (1, 1), (0, 1)]))
+    api.CreatePrimvar("stj_weight", Sdf.ValueTypeNames.FloatArray, "vertex").Set(Vt.FloatArray([0.5, 0.5, 0.5, 0.5]))
+    doc = {
+        "_metadata": meta("A road whose material keeps a painted shadow as a layer of its own: the strength input "
+                          "stj_baked_strength scales it (0 is the surface without the shadow, 1 is the picture of the source)."),
+        "track_info": {"name": "STJ baked material layer", "type": "point_to_point", "fictional": True},
+        "reference": centerline(20, 0),
+        "geometry": {"meshes": [{
+            "id": "road", "uri": path.name, "roles": ["collision", "visual"],
+            "baked": {"material_layers": [{
+                "material": "Road_Shadow", "kind": "shadow", "input": "stj_baked_strength",
+                "layer": {"uri": "textures/shadow_page.png", "texcoord": "stj_st_b", "weight_primvar": "stj_weight"},
+                "op": "multiply", "space": "encoded", "basis": "inferred",
+                "note": "an example: the page is a plain shadow map, white where nothing is cast"}]}}]},
+        "surfaces": {"default": "asphalt", "library": library()},
+    }
+    save(stage, path, doc)
+
+
 def main():
     if not core.have_pxr():
         raise SystemExit("make_features needs the pxr module: pip install usd-core")
     surface_maps()
+    weight_encodings()
+    layout_geometry()
+    baked_layers()
     y_up()
     lane_materials()
     crg()
