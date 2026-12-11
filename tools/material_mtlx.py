@@ -23,6 +23,16 @@ and for two layers mixed by a weight (a vertex primvar, a map channel or a const
 
     {"layers": [ {...first layer...}, {...second layer...} ], "weight": {"primvar": "stj_mix"}}
 
+Baked lighting kept as a layer of the material (spec §7.2, `geometry.meshes[].baked.material_layers`) is written with
+`baked_layers`, a list of the entries of that declaration in the source's terms:
+
+    "baked_layers": [{"uri": "shadow_page.png", "texcoord": "stj_st_b", "weight_primvar": "stj_weight", "op": "multiply"}]
+
+The layer multiplies the colour the rest of the description gives: `multiply` writes U * (1 - s*w*a*(1 - C)) and `darken`
+U * (1 - s*w*a*C), with `s` the material's float input `stj_baked_strength` (or the entry's `input`, created with the
+default 1 when the material has none), `w` the weight primvar (1 when absent), `a` the layer's alpha when `"alpha": true`
+and `C` the layer texture; the same as `stj_core.baked_layer_colour`. Strength 0 is the surface without the layer.
+
 The weight 0 shows the first layer and 1 the second. Each layer is a description like the one above (without `layers`). What
 it writes: `base_color` (map or constant, times `tint`, times the `vertex_colour` primvar, times `occlusion`),
 `roughness` (a channel of a map, `gloss` inverts it, or a `value`), `metalness`, `normal` (a tangent-space map through
@@ -149,6 +159,41 @@ class _Writer:
                 out[key] = g.node("ND_mix_float", fg=vb, bg=va, mix=w)
         return out
 
+    def baked(self, mat, entries, colour):
+        """`colour` under each baked layer of `entries` (spec §7.2): the strength is an input of the material itself."""
+        from pxr import Sdf, UsdShade
+        g = self.g
+        for e in entries:
+            name = e.get("input", "stj_baked_strength")
+            op = e.get("op", "multiply")
+            if op not in ("multiply", "darken"):
+                self.notes.append(f"baked_layers: op '{op}' is not written; the layer is left out")
+                continue
+            interface = mat.GetInput(name) or mat.CreateInput(name, Sdf.ValueTypeNames.Float)
+            if interface.Get() is None:
+                interface.Set(1.0)
+            if e.get("space", "linear") == "encoded":
+                self.notes.append("baked_layers: space 'encoded' works on stored values, MaterialX has no linear to sRGB node; "
+                                  "the layer is read as stored and applied to the linear colour")
+            uv = self.uv({"primvar": e["texcoord"]})
+            tex = {"uri": e["uri"]}
+            space = "raw" if e.get("space") == "encoded" else "srgb_texture"
+            if e.get("alpha"):
+                img = self.image(tex, uv, space, four=True)
+                sep = g.node("ND_separate4_color4", **{"in": img})
+                layer = g.node("ND_combine3_color3", in1=sep["outr"], in2=sep["outg"], in3=sep["outb"])
+                alpha = sep["outa"]
+            else:
+                layer, alpha = self.image(tex, uv, space), 1.0
+            weight = g.node("ND_geompropvalue_float", geomprop=e["weight_primvar"]) if e.get("weight_primvar") else 1.0
+            k = g.mul(1.0, weight)                                           # in1 becomes the strength input below
+            k.shader.GetInput("in1").ConnectToSource(mat.ConnectableAPI(), name, UsdShade.AttributeType.Input)
+            if e.get("alpha"):
+                k = g.mul(k, alpha)
+            t = g.cmul(layer if op == "darken" else g.f("ND_subtract_color3", WHITE, layer), k)
+            colour = g.f("ND_multiply_color3", colour, g.f("ND_subtract_color3", WHITE, t))
+        return colour
+
     def weight(self, spec, uv):
         if "primvar" in spec:
             return self.g.node("ND_geompropvalue_float", geomprop=spec["primvar"])
@@ -170,6 +215,8 @@ def write_material(stage, material_path, spec):
             ins = w.mix(w.layer(spec["layers"][0], uv), w.layer(spec["layers"][1], uv), w.weight(spec["weight"], uv))
     else:
         ins = w.layer(spec, uv)
+    if spec.get("baked_layers"):
+        ins["base_color"] = w.baked(mat, spec["baked_layers"], ins.get("base_color", WHITE))
     surf = w.g.node("ND_open_pbr_surface_surfaceshader", name="surface", **ins)
     mat.CreateSurfaceOutput("mtlx").ConnectToSource(surf.shader.ConnectableAPI(), "out")
     return w.notes

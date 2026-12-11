@@ -86,6 +86,60 @@ class MaterialMtlx(unittest.TestCase):
                                "weight": {"primvar": "mixw"}})
         self.assertTrue(any("one layer only" in n for n in notes))
 
+    def baked_spec(self, **layer):
+        return {"base_color": {"value": [0.8, 0.6, 0.4]},
+                "baked_layers": [{"uri": "shadow.png", "texcoord": "stj_st_b", "weight_primvar": "stj_weight", **layer}]}
+
+    def baked_env(self, strength=None):
+        self.env["geomprops"].update({"stj_st_b": (0.25, 0.5), "stj_weight": 0.5})
+        if strength is not None:
+            self.env["inputs"] = {"stj_baked_strength": strength}
+
+    def test_a_baked_layer_follows_baked_layer_colour(self):
+        """The network and stj_core.baked_layer_colour (spec §7.2) agree, for both operations and for strengths 1 and 0."""
+        core.write_png(self.dir / "shadow.png", 2, 1, [128, 64, 255, 255, 255, 255], channels=3)   # the first texel is read
+        layer = [srgb(128), srgb(64), srgb(255)]
+        for op in ("multiply", "darken"):
+            for strength in (1.0, 0.0, 0.5):
+                with self.subTest(op=op, strength=strength):
+                    self.baked_env(strength)
+                    s, notes = self.write(self.baked_spec(op=op), name=f"B_{op}_{int(strength * 10)}")
+                    self.assertEqual(notes, [])
+                    want = core.baked_layer_colour((0.8, 0.6, 0.4), layer, 1.0, 0.5, strength, op)
+                    for got, w in zip(s["base_color"], want):
+                        self.assertAlmostEqual(got, w, places=6)
+
+    def test_the_strength_is_an_input_of_the_material_with_default_1(self):
+        core.write_png(self.dir / "shadow.png", 2, 1, [128, 128, 128, 128, 128, 128], channels=3)
+        self.baked_env()
+        from pxr import UsdShade
+        self.write(self.baked_spec(op="multiply"), name="Strength")
+        mat = UsdShade.Material(self.stage.GetPrimAtPath("/m/materials/Strength"))
+        self.assertEqual(mat.GetInput("stj_baked_strength").Get(), 1.0)
+        # the input is connected from the network, not copied: an existing input keeps its value
+        self.write(self.baked_spec(op="multiply", input="fade"), name="Strength2")
+        UsdShade.Material(self.stage.GetPrimAtPath("/m/materials/Strength2")).GetInput("fade").Set(0.25)
+        s, _ = self.write(self.baked_spec(op="multiply", input="fade"), name="Strength2")
+        for got, w in zip(s["base_color"], core.baked_layer_colour((0.8, 0.6, 0.4), [srgb(128)] * 3, 1.0, 0.5, 0.25)):
+            self.assertAlmostEqual(got, w, places=6)
+
+    def test_a_layer_alpha_and_an_unknown_op(self):
+        core.write_png(self.dir / "shadow.png", 2, 1, [128, 128, 128, 128, 255, 255, 255, 255], channels=4)
+        self.baked_env()
+        s, notes = self.write(self.baked_spec(op="darken", alpha=True), name="Alpha")
+        self.assertEqual(notes, [])
+        want = core.baked_layer_colour((0.8, 0.6, 0.4), [srgb(128)] * 3, 128 / 255.0, 0.5, 1.0, "darken")
+        for got, w in zip(s["base_color"], want):
+            self.assertAlmostEqual(got, w, places=6)
+        _, notes = self.write(self.baked_spec(op="screen"), name="Screen")
+        self.assertTrue(any("not written" in n for n in notes))
+
+    def test_encoded_space_is_noted(self):
+        core.write_png(self.dir / "shadow.png", 2, 1, [128, 128, 128, 128, 128, 128], channels=3)
+        self.baked_env()
+        _, notes = self.write(self.baked_spec(op="multiply", space="encoded"), name="Enc")
+        self.assertTrue(any("encoded" in n for n in notes))
+
     def test_the_preview_surface_is_not_touched(self):
         from pxr import UsdShade
         mat = UsdShade.Material.Define(self.stage, "/m/materials/P")

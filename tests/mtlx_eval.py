@@ -45,6 +45,8 @@ class Evaluator:
             return None
         if inp.HasConnectedSource():
             src = inp.GetConnectedSource()
+            if self.UsdShade.Material(src[0].GetPrim()):          # an interface input of the material itself
+                return float(self.env.get("inputs", {}).get(src[1], self.material.GetInput(src[1]).Get()))
             return self.output(src[0].GetPrim(), src[1])
         return self.const(inp.Get())
 
