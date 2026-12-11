@@ -1,0 +1,38 @@
+#usda 1.0
+(
+    defaultPrim = "track"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "track"
+{
+    def "materials"
+    {
+        def Material "Hills"
+        {
+            token outputs:surface.connect = </track/materials/Hills/preview.outputs:surface>
+
+            def Shader "preview"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.2, 0.3, 0.15)
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "far_hills" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-1000, 400, 20), (1000, 1400, 60)]
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        rel material:binding = </track/materials/Hills>
+        point3f[] points = [(-1000, 400, 20), (1000, 400, 20), (1000, 1400, 60), (-1000, 1400, 60)]
+        uniform token subdivisionScheme = "none"
+    }
+}
+

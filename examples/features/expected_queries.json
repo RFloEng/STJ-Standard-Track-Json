@@ -71,6 +71,15 @@
      "colour": [0.8, 0.6, 0.4], "why": "a white texel changes nothing under multiply"},
     {"file": "baked_layers.usda", "op": "darken", "under": [0.8, 0.6, 0.4], "layer": [0.2, 0.4, 0.6], "alpha": 0.5, "weight": 1.0, "strength": 1.0,
      "colour": [0.72, 0.48, 0.28], "why": "darken: U * (1 - s*w*a*C) with s*w*a = 0.5: (0.8*0.9, 0.6*0.8, 0.4*0.7)"}],
+  "background": {
+    "file": "background.usda",
+    "document": {"far_hills": {"kind": "terrain", "of": "stage_ground", "min_distance": 400.0, "native_ok": true}},
+    "usd_prims": {
+      "backdrops.usda": {
+        "/track/backdrops/range": {"kind": "vista", "min_distance": 800.0, "note": "painted far scenery"},
+        "/track/backdrops/forest": {"kind": "canopy", "min_distance": 800.0, "max_distance": 3000.0, "note": "painted far scenery"}}},
+    "why": "a USD hint is the nearest one on the prim or an ancestor, field by field: range takes all three from /track/backdrops; forest takes min_distance and note from it and its own kind and max_distance",
+    "without_the_detail_mesh": "when stage_ground is not loaded, far_hills keeps its entry and loses only background.of (spec §3.5)"},
   "grip": [
     {"file": "surface_maps.usda", "x": 4, "y": 4, "water_depth": 0.0, "film_depth": 0.0,
      "lambda": {"LMUX": 0.83, "LMUY": 0.845}, "why": "0.6*1 + 0.3*0.6 + 0.1*0.5; 0.6*1 + 0.3*0.65 + 0.1*0.5"},

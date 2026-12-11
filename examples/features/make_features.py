@@ -421,6 +421,47 @@ def baked_layers():
     save(stage, path, doc)
 
 
+# ── background meshes (spec §7.2) ────────────────────────────────────────────
+
+def background():
+    from pxr import Sdf, UsdGeom
+    meshes = HERE / "background_meshes"
+    meshes.mkdir(exist_ok=True)
+    hills = new_stage(meshes / "far_hills.usda")
+    quad(hills, "far_hills", flat(-1000, 1000, 400, 1400, 20.0, 60.0), material(hills, "Hills", (0.2, 0.3, 0.15)))
+    hills.GetRootLayer().Save()
+    # one file with two backgrounds: the hint is on the parent prim, and one child changes the kind
+    far = new_stage(meshes / "backdrops.usda")
+    group = UsdGeom.Xform.Define(far, "/track/backdrops").GetPrim()
+    group.CreateAttribute("stj:background:kind", Sdf.ValueTypeNames.String).Set("vista")
+    group.CreateAttribute("stj:background:min_distance", Sdf.ValueTypeNames.Double).Set(800.0)
+    group.CreateAttribute("stj:background:note", Sdf.ValueTypeNames.String).Set("painted far scenery")
+    mat = material(far, "Backdrop", (0.5, 0.55, 0.6))
+    # the stage's own frame is the STJ frame, so the quads stand where they are written
+    quad(far, "backdrops/range", flat(-1000, 1000, 1500, 1500, 0.0, 200.0), mat)
+    forest = quad(far, "backdrops/forest", flat(-1000, 1000, 1000, 1000, 0.0, 80.0), mat)
+    forest.GetPrim().CreateAttribute("stj:background:kind", Sdf.ValueTypeNames.String).Set("canopy")
+    forest.GetPrim().CreateAttribute("stj:background:max_distance", Sdf.ValueTypeNames.Double).Set(3000.0)
+    far.GetRootLayer().Save()
+
+    path = HERE / "background.usda"
+    stage = new_stage(path)
+    quad(stage, "ground", flat(0, 40, -4, 4), material(stage, "Ground"), collision=True)
+    doc = {
+        "_metadata": meta("A stage with a ground mesh and two background files: secondary terrain declared in the document "
+                          "(native_ok: height only), and two backdrops whose hints are attributes on their USD prims."),
+        "track_info": {"name": "STJ background meshes", "type": "point_to_point", "fictional": True},
+        "reference": centerline(40, 0),
+        "geometry": {"meshes": [
+            {"id": "stage_ground", "uri": path.name, "roles": ["collision", "visual"]},
+            {"id": "far_hills", "uri": "background_meshes/far_hills.usda", "roles": ["visual"],
+             "background": {"kind": "terrain", "of": "stage_ground", "min_distance": 400.0, "native_ok": True}},
+            {"id": "backdrops", "uri": "background_meshes/backdrops.usda", "roles": ["visual"]}]},
+        "surfaces": {"default": "grass", "library": library()},
+    }
+    save(stage, path, doc)
+
+
 def main():
     if not core.have_pxr():
         raise SystemExit("make_features needs the pxr module: pip install usd-core")
@@ -428,6 +469,7 @@ def main():
     weight_encodings()
     layout_geometry()
     baked_layers()
+    background()
     y_up()
     lane_materials()
     crg()

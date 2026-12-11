@@ -1,0 +1,59 @@
+#usda 1.0
+(
+    defaultPrim = "track"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "track"
+{
+    def Xform "backdrops"
+    {
+        custom string stj:background:kind = "vista"
+        custom double stj:background:min_distance = 800
+        custom string stj:background:note = "painted far scenery"
+
+        def Mesh "range" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-1000, 1500, 0), (1000, 1500, 200)]
+            int[] faceVertexCounts = [4]
+            int[] faceVertexIndices = [0, 1, 2, 3]
+            rel material:binding = </track/materials/Backdrop>
+            point3f[] points = [(-1000, 1500, 0), (1000, 1500, 0), (1000, 1500, 200), (-1000, 1500, 200)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "forest" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-1000, 1000, 0), (1000, 1000, 80)]
+            int[] faceVertexCounts = [4]
+            int[] faceVertexIndices = [0, 1, 2, 3]
+            rel material:binding = </track/materials/Backdrop>
+            point3f[] points = [(-1000, 1000, 0), (1000, 1000, 0), (1000, 1000, 80), (-1000, 1000, 80)]
+            custom string stj:background:kind = "canopy"
+            custom double stj:background:max_distance = 3000
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def "materials"
+    {
+        def Material "Backdrop"
+        {
+            token outputs:surface.connect = </track/materials/Backdrop/preview.outputs:surface>
+
+            def Shader "preview"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.55, 0.6)
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+}
+

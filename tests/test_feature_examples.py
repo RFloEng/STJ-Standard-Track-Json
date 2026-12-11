@@ -27,7 +27,7 @@ def load(name):
 class FeatureExamples(unittest.TestCase):
     def test_every_file_validates(self):
         files = sorted(DIR.glob("*.usda")) + sorted(DIR.glob("*.stj.json"))
-        self.assertGreaterEqual(len(files), 10)
+        self.assertGreaterEqual(len(files), 11)
         for f in files:
             rep = stj_validate.validate(f)
             errors = [f"{p}: {m}" for level, p, m in rep.items if level == "ERROR"]
@@ -79,6 +79,19 @@ class FeatureExamples(unittest.TestCase):
         layer = doc["geometry"]["meshes"][0]["baked"]["material_layers"][0]
         self.assertTrue((base / layer["layer"]["uri"]).is_file())
         self.assertEqual((layer["input"], layer["op"], layer["basis"]), ("stj_baked_strength", "multiply", "inferred"))
+
+    def test_background_meshes(self):
+        """A background hint in the document and on USD prims (spec §7.2); it stays when the detail mesh is not loaded."""
+        case = EXPECTED["background"]
+        doc, base = load(case["file"])
+        by_id = {m["id"]: m for m in doc["geometry"]["meshes"]}
+        for mid, hint in case["document"].items():
+            self.assertEqual(by_id[mid]["background"], hint)
+        for name, prims in case["usd_prims"].items():
+            self.assertEqual(core.usd_background_prims(core.usd_stage(base / "background_meshes" / name)), prims, case["why"])
+        core.prune_to_meshes(doc, {"far_hills", "backdrops"})
+        far = next(m for m in doc["geometry"]["meshes"] if m["id"] == "far_hills")
+        self.assertEqual(far["background"], {"kind": "terrain", "min_distance": 400.0, "native_ok": True})
 
     def test_grip(self):
         for case in EXPECTED["grip"]:
