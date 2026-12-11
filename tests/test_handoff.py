@@ -359,7 +359,7 @@ class DiagnosticsJson(unittest.TestCase):
         self.assertEqual(out["result"], "FAIL")
         self.assertEqual(out["errors"], sum(1 for x in out["diagnostics"] if x["severity"] == "ERROR"))
         for x in out["diagnostics"]:
-            self.assertEqual(set(x), {"severity", "path", "pointer", "message"})
+            self.assertEqual(set(x), {"severity", "code", "path", "pointer", "message"})
             self.assertTrue(x["pointer"] == "" or x["pointer"].startswith("/"))
         routes = [x for x in out["diagnostics"] if "route" in x["path"] and x["severity"] == "ERROR"]
         self.assertTrue(routes and routes[0]["pointer"].startswith("/layouts/0"))     # the invalid layout of spec §2.1

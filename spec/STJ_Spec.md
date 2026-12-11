@@ -1413,7 +1413,7 @@ The consumers are:
 
 ERROR fails a file; WARN fails it with `--strict`; NOTE never fails.
 
-**Machine-readable output.** `--json` prints, for each file, `{file, result, errors, warnings, notes, diagnostics}` (a list when several files are given), and each diagnostic is `{severity, path, pointer, message}`: `severity` is `ERROR`, `WARN` or `NOTE`; `path` is the dotted path the text output shows; `pointer` is the same place as an RFC 6901 JSON Pointer (`roads[0].centerline` is `/roads/0/centerline`), as far as it can be placed (the pointer of a finding about the whole file is `""`). The messages are free text and may be reworded between versions; a consumer keys on `severity` and `pointer`. Stable diagnostic codes for every message are proposed (§15.1), not yet defined.
+**Machine-readable output.** `--json` prints, for each file, `{file, result, errors, warnings, notes, diagnostics}` (a list when several files are given), and each diagnostic is `{severity, code, path, pointer, message}`: `severity` is `ERROR`, `WARN` or `NOTE`; `path` is the dotted path the text output shows; `pointer` is the same place as an RFC 6901 JSON Pointer (`roads[0].centerline` is `/roads/0/centerline`), as far as it can be placed (the pointer of a finding about the whole file is `""`). The messages are free text and may be reworded between versions; a consumer keys on `code` (and on `severity` and `pointer`). `code` is a short stable identifier such as `unknown-mesh`: it keeps its meaning when the message is reworded, and a finding of the JSON Schema has `schema-<keyword>` (`schema-required`). `docs/diagnostic_codes.md` lists them, generated from the validator by `tools/diagnostic_codes.py`.
 
 ---
 
@@ -1516,7 +1516,7 @@ Each major feature has one of these states. A change of state is a spec change a
 | Blender profile | `STJ_Blender_Profile.md` | profile-specific |
 | `x_<engine>` native data | 8.1 | profile-specific |
 | Tyre class list, `reference.surface` forms | 6.2 | normative |
-| Stable diagnostic codes for every message | 12 | proposed |
+| Stable diagnostic codes for every message | 12 | **done** in 0.4 (`code` in `--json`, `docs/diagnostic_codes.md`) |
 
 ## 16. Changelog
 
